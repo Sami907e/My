@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Quiz App</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        margin: 0;
+        padding: 0;
+        color: #222;
+        font-size: 18px;
+    }
+
+    .container {
+        background: white;
+        padding: 30px;
+        margin: 80px auto;
+        width: 360px;
+        border-radius: 15px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+
+    h2 {
+        font-size: 22px;
+        color: #2c3e50;
+        margin-bottom: 20px;
+    }
+
+    h3 {
+        margin-bottom: 10px;
+        color: #444;
+    }
+
+    button {
+        margin-top: 10px;
+        padding: 14px;
+        width: 100%;
+        cursor: pointer;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: bold;
+        background: #667eea;
+        color: white;
+        transition: 0.3s;
+    }
+
+    button:hover {
+        background: #5a67d8;
+    }
+
+    #choices button {
+        background: #f8f9fa;
+        color: #333;
+        border: 1px solid #ddd;
+    }
+
+    #choices button:hover {
+        background: #e2e6ea;
+    }
+
+    .correct {
+        background-color: #2ecc71 !important;
+        color: white;
+    }
+
+    .wrong {
+        background-color: #e74c3c !important;
+        color: white;
+    }
+</style>
+</head>
+
+<body>
+    <audio id="bgMusic" loop autoplay muted>
+    <source src="myname.mp3" type="audio/mpeg">
+</audio>
+<button onclick="toggleMusic()">Play / Pause Music</button>
+
+<script>
+    const music = document.getElementById('bgMusic');
+
+    function toggleMusic() {
+        if (music.paused) {
+            music.muted = false; // unmute on first play
+            music.play();
+        } else {
+            music.pause();
+        }
+    }
+</script>
+
+<div class="container">
+    <h3 id="score">Score: 0</h3>
+    <h2 id="question">Question here</h2>
+    <div id="choices"></div>
+
+    <button id="nextBtn">Next Question</button>
+</div>
+
+<script>
+    const quiz = [
+    {
+    question: "Which part of a car transmits power from the engine to the wheels?",
+    choices: ["Drive Shaft", "Radiator", "Alternator", "Brake Disc"],
+    answer: "Drive Shaft"
+},
+{
+    question: "The primary function of the clutch is to:",
+    choices: ["Engage and disengage engine power", "Stop the car", "Steer the wheels", "Charge the battery"],
+    answer: "Engage and disengage engine power"
+},
+{
+    question: "Which system absorbs shocks from the road surface?",
+    choices: ["Suspension System", "Braking System", "Ignition System", "Fuel System"],
+    answer: "Suspension System"
+},
+{
+    question: "The starter motor is responsible for:",
+    choices: ["Starting the engine", "Charging the battery", "Cooling the engine", "Operating the AC"],
+    answer: "Starting the engine"
+},
+{
+    question: "What part regulates fuel flow into the engine?",
+    choices: ["Fuel Injector", "Air Filter", "Throttle Body", "Catalytic Converter"],
+    answer: "Fuel Injector"
+},
+{
+    question: "Which part is designed to prevent dirt from entering the engine?",
+    choices: ["Air Filter", "Oil Filter", "Fuel Pump", "Spark Plug"],
+    answer: "Air Filter"
+},
+{
+    question: "The alternator's main job is to:",
+    choices: ["Charge the battery", "Start the engine", "Filter air", "Control exhaust emissions"],
+    answer: "Charge the battery"
+},
+{
+    question: "What system controls the direction of a car?",
+    choices: ["Steering System", "Braking System", "Suspension System", "Cooling System"],
+    answer: "Steering System"
+},
+{
+    question: "Which part transfers motion from the steering wheel to the wheels?",
+    choices: ["Rack and Pinion", "Brake Caliper", "Clutch", "Axle"],
+    answer: "Rack and Pinion"
+},
+{
+    question: "Which component prevents the engine from overheating?",
+    choices: ["Radiator", "Alternator", "Battery", "Spark Plug"],
+    answer: "Radiator"
+},
+{
+    question: "The function of brake pads is to:",
+    choices: ["Create friction to stop the car", "Start the engine", "Charge the battery", "Filter fuel"],
+    answer: "Create friction to stop the car"
+},
+{
+    question: "What is the purpose of the timing belt?",
+    choices: ["Synchronize engine valves and pistons", "Engage the clutch", "Operate the steering", "Pump fuel"],
+    answer: "Synchronize engine valves and pistons"
+},
+{
+    question: "Shock absorbers are part of the:",
+    choices: ["Suspension system", "Braking system", "Fuel system", "Ignition system"],
+    answer: "Suspension system"
+},
+{
+    question: "The alternator belt is also called the:",
+    choices: ["Serpentine belt", "Timing belt", "Fan belt", "Clutch belt"],
+    answer: "Serpentine belt"
+},
+{
+    question: "Which automotive fluid lubricates engine parts?",
+    choices: ["Engine Oil", "Brake Fluid", "Coolant", "Transmission Fluid"],
+    answer: "Engine Oil"
+},
+{
+    question: "Transmission fluid is used to:",
+    choices: ["Lubricate gears in automatic transmissions", "Cool the engine", "Charge the battery", "Clean the fuel system"],
+    answer: "Lubricate gears in automatic transmissions"
+},
+{
+    question: "What does the camshaft control?",
+    choices: ["Valve timing", "Fuel pressure", "Steering angle", "Brake force"],
+    answer: "Valve timing"
+},
+{
+    question: "The exhaust manifold is connected to the:",
+    choices: ["Engine cylinder head", "Fuel pump", "Alternator", "Radiator"],
+    answer: "Engine cylinder head"
+},
+{
+    question: "A catalytic converter's function is to:",
+    choices: ["Reduce harmful emissions", "Increase engine power", "Start the engine", "Cool the engine"],
+    answer: "Reduce harmful emissions"
+},
+{
+    question: "What is the function of spark plugs?",
+    choices: ["Ignite air-fuel mixture", "Pump fuel", "Charge battery", "Stop the car"],
+    answer: "Ignite air-fuel mixture"
+},
+{
+    question: "Brake fluid transmits:",
+    choices: ["Force from the pedal to the brake calipers", "Electricity", "Fuel pressure", "Coolant temperature"],
+    answer: "Force from the pedal to the brake calipers"
+},
+{
+    question: "Which component is responsible for steering stability?",
+    choices: ["Tie Rod", "Clutch", "Alternator", "Fuel Pump"],
+    answer: "Tie Rod"
+},
+{
+    question: "The differential allows the wheels to:",
+    choices: ["Rotate at different speeds", "Stop simultaneously", "Charge the battery", "Filter fuel"],
+    answer: "Rotate at different speeds"
+},
+{
+    question: "A car battery provides power to:",
+    choices: ["Start the engine and operate electrical systems", "Lubricate engine", "Cool the engine", "Stop the car"],
+    answer: "Start the engine and operate electrical systems"
+},
+{
+    question: "The purpose of an oxygen sensor is to:",
+    choices: ["Monitor exhaust gases for optimal combustion", "Cool the radiator", "Start the engine", "Operate brakes"],
+    answer: "Monitor exhaust gases for optimal combustion"
+},
+{
+    question: "The serpentine belt drives all except:",
+    choices: ["Fuel Injector", "Alternator", "Power Steering Pump", "Air Conditioner Compressor"],
+    answer: "Fuel Injector"
+},
+{
+    question: "Wheel alignment ensures:",
+    choices: ["Proper tire wear and vehicle handling", "Cooling efficiency", "Battery charging", "Fuel injection accuracy"],
+    answer: "Proper tire wear and vehicle handling"
+},
+{
+    question: "ABS in braking stands for:",
+    choices: ["Anti-lock Braking System", "Automatic Braking System", "Active Brake Sensor", "All-wheel Brake Safety"],
+    answer: "Anti-lock Braking System"
+},
+{
+    question: "Which part reduces engine noise?",
+    choices: ["Muffler", "Radiator", "Clutch", "Fuel Pump"],
+    answer: "Muffler"
+},
+{
+    question: "What is the main function of a radiator fan?",
+    choices: ["Cool engine coolant", "Ignite fuel", "Stop the car", "Charge battery"],
+    answer: "Cool engine coolant"
+},
+{
+    question: "The fuel pump is responsible for:",
+    choices: ["Delivering fuel from tank to engine", "Cooling engine", "Steering wheels", "Charging battery"],
+    answer: "Delivering fuel from tank to engine"
+},
+{
+    question: "What is the purpose of wheel bearings?",
+    choices: ["Reduce friction for wheel rotation", "Stop the car", "Charge battery", "Pump fuel"],
+    answer: "Reduce friction for wheel rotation"
+},
+{
+    question: "A blown fuse indicates:",
+    choices: ["Electrical circuit failure", "Fuel leak", "Cooling issue", "Brake failure"],
+    answer: "Electrical circuit failure"
+},
+{
+    question: "Transmission mounts are used to:",
+    choices: ["Support transmission and reduce vibration", "Start the engine", "Filter fuel", "Operate brakes"],
+    answer: "Support transmission and reduce vibration"
+},
+{
+    question: "A torque converter is used in:",
+    choices: ["Automatic transmission", "Manual transmission", "Steering system", "Fuel system"],
+    answer: "Automatic transmission"
+},
+{
+    question: "Wheel hubs are connected to:",
+    choices: ["Axles", "Radiator", "Fuel Pump", "Battery"],
+    answer: "Axles"
+},
+{
+    question: "Brake rotors are part of the:",
+    choices: ["Disc brake system", "Suspension system", "Ignition system", "Fuel system"],
+    answer: "Disc brake system"
+},
+{
+    question: "A worn serpentine belt can cause:",
+    choices: ["Battery not charging", "Brake failure", "Steering lock", "Engine start failure"],
+    answer: "Battery not charging"
+},
+{
+    question: "Power steering fluid is used to:",
+    choices: ["Assist steering", "Brake the car", "Ignite fuel", "Charge battery"],
+    answer: "Assist steering"
+},
+{
+    question: "Shock absorber failure causes:",
+    choices: ["Bouncy ride", "Engine overheating", "Battery drain", "Fuel leak"],
+    answer: "Bouncy ride"
+},
+{
+    question: "What is the function of an intake manifold?",
+    choices: ["Distribute air to engine cylinders", "Charge battery", "Stop the car", "Cool engine"],
+    answer: "Distribute air to engine cylinders"
+},
+{
+    question: "A radiator cap prevents:",
+    choices: ["Coolant overflow", "Brake fluid leakage", "Battery overcharge", "Fuel overflow"],
+    answer: "Coolant overflow"
+},
+{
+    question: "The main purpose of a muffler is to:",
+    choices: ["Reduce exhaust noise", "Cool engine", "Charge battery", "Start engine"],
+    answer: "Reduce exhaust noise"
+},
+{
+    question: "The crankshaft converts:",
+    choices: ["Piston motion to rotational motion", "Fuel pressure to electricity", "Steering motion", "Brake force"],
+    answer: "Piston motion to rotational motion"
+},
+{
+    question: "A timing chain is used instead of a belt because:",
+    choices: ["Longer lifespan", "Cheaper to replace", "Easier to remove", "Controls fuel"],
+    answer: "Longer lifespan"
+},
+{
+    question: "Fuel filters prevent:",
+    choices: ["Debris from reaching engine", "Overheating", "Brake failure", "Battery damage"],
+    answer: "Debris from reaching engine"
+},
+{
+    question: "What does the PCV valve control?",
+    choices: ["Engine ventilation", "Fuel injection", "Brake fluid", "Cooling system"],
+    answer: "Engine ventilation"
+},
+{
+    question: "Drive axles transmit:",
+    choices: ["Torque from differential to wheels", "Brake force", "Fuel", "Air flow"],
+    answer: "Torque from differential to wheels"
+},
+{
+    question: "The main purpose of an oil pump is to:",
+    choices: ["Lubricate engine parts", "Charge battery", "Steer wheels", "Stop the car"],
+    answer: "Lubricate engine parts"
+},
+{
+    question: "What is the function of a radiator hose?",
+    choices: ["Transport coolant", "Ignite fuel", "Charge battery", "Stop the car"],
+    answer: "Transport coolant"
+},
+{
+    question: "A blown head gasket can cause:",
+    choices: ["Coolant leakage into engine", "Brake failure", "Battery drain", "Steering lock"],
+    answer: "Coolant leakage into engine"
+},
+{
+    question: "The camshaft gear is driven by:",
+    choices: ["Timing belt or chain", "Alternator belt", "Steering link", "Fuel line"],
+    answer: "Timing belt or chain"
+},
+{
+    question: "The function of a throttle body is to:",
+    choices: ["Control airflow into engine", "Pump fuel", "Stop car", "Charge battery"],
+    answer: "Control airflow into engine"
+},
+{
+    question: "The EGR valve reduces:",
+    choices: ["Nitrogen oxide emissions", "Fuel consumption", "Brake wear", "Battery drain"],
+    answer: "Nitrogen oxide emissions"
+},
+{
+    question: "The ABS pump helps prevent:",
+    choices: ["Wheel lock during braking", "Engine overheating", "Fuel leakage", "Battery drain"],
+    answer: "Wheel lock during braking"
+},
+{
+    question: "A bad oxygen sensor can cause:",
+    choices: ["Poor fuel economy", "Brake failure", "Steering issues", "Cooling problems"],
+    answer: "Poor fuel economy"
+},
+{
+    question: "A failing alternator can result in:",
+    choices: ["Dead battery", "Brake failure", "Overheating", "Fuel leak"],
+    answer: "Dead battery"
+},
+{
+    question: "The function of a radiator fan relay is to:",
+    choices: ["Control fan operation", "Pump fuel", "Steer wheels", "Start engine"],
+    answer: "Control fan operation"
+},
+{
+    question: "Engine overheating can be caused by:",
+    choices: ["Low coolant", "Dead battery", "Bad brakes", "Flat tire"],
+    answer: "Low coolant"
+},
+{
+    question: "The function of a thermostat is to:",
+    choices: ["Regulate engine temperature", "Pump fuel", "Stop car", "Charge battery"],
+    answer: "Regulate engine temperature"
+},
+{
+    question: "What is the role of wheel studs?",
+    choices: ["Secure wheels to hub", "Support suspension", "Control steering", "Stop car"],
+    answer: "Secure wheels to hub"
+},
+{
+    question: "The main purpose of CV joints is to:",
+    choices: ["Transmit power while allowing suspension movement", "Start engine", "Stop car", "Cool radiator"],
+    answer: "Transmit power while allowing suspension movement"
+},
+{
+    question: "Powertrain includes:",
+    choices: ["Engine, transmission, driveshaft, differential", "Brakes only", "Suspension only", "Battery only"],
+    answer: "Engine, transmission, driveshaft, differential"
+},
+{
+    question: "What is the function of the fuel rail?",
+    choices: ["Distribute fuel to injectors", "Charge battery", "Stop car", "Cool engine"],
+    answer: "Distribute fuel to injectors"
+},
+{
+    question: "Wheel alignment affects:",
+    choices: ["Tire wear and handling", "Battery life", "Brake fluid", "Fuel consumption"],
+    answer: "Tire wear and handling"
+},
+{
+    question: "Steering rack boots protect:",
+    choices: ["Rack and pinion from dirt and debris", "Brake pads", "Fuel injectors", "Battery"],
+    answer: "Rack and pinion from dirt and debris"
+},
+{
+    question: "A car with AWD has:",
+    choices: ["Power sent to all wheels", "Power sent to front wheels only", "Power sent to rear wheels only", "Power sent to brakes only"],
+    answer: "Power sent to all wheels"
+},
+{
+    question: "The role of brake calipers is to:",
+    choices: ["Squeeze brake pads against rotors", "Pump fuel", "Steer wheels", "Charge battery"],
+    answer: "Squeeze brake pads against rotors"
+},
+{
+    question: "What does a fuel pressure regulator do?",
+    choices: ["Maintain correct fuel pressure", "Stop car", "Charge battery", "Cool engine"],
+    answer: "Maintain correct fuel pressure"
+},
+{
+    question: "A failing starter motor results in:",
+    choices: ["Engine won’t crank", "Brake failure", "Overheating", "Steering lock"],
+    answer: "Engine won’t crank"
+},
+{
+    question: "The main purpose of a drive belt tensioner is to:",
+    choices: ["Maintain proper belt tension", "Cool radiator", "Charge battery", "Steer wheels"],
+    answer: "Maintain proper belt tension"
+},
+{ question: "What does an engine do?", choices: ["Creates electricity", "Generates power", "Controls brakes", "Stores fuel"], answer: "Generates power" },
+{ question: "What part starts the engine?", choices: ["Battery", "Starter motor", "Radiator", "Clutch"], answer: "Starter motor" },
+{ question: "What does a battery do?", choices: ["Store fuel", "Provide electrical power", "Cool engine", "Move wheels"], answer: "Provide electrical power" },
+{ question: "What does the radiator do?", choices: ["Heat engine", "Cool engine", "Start engine", "Stop engine"], answer: "Cool engine" },
+{ question: "What does engine oil do?", choices: ["Clean air", "Lubricate parts", "Cool fuel", "Charge battery"], answer: "Lubricate parts" },
+{ question: "What happens if engine oil is low?", choices: ["Better performance", "Engine damage", "Faster speed", "No change"], answer: "Engine damage" },
+{ question: "What part filters air?", choices: ["Fuel filter", "Oil filter", "Air filter", "Radiator"], answer: "Air filter" },
+{ question: "What does a spark plug do?", choices: ["Start combustion", "Cool engine", "Pump fuel", "Store power"], answer: "Start combustion" },
+{ question: "What does a fuel pump do?", choices: ["Move fuel", "Cool engine", "Charge battery", "Start engine"], answer: "Move fuel" },
+{ question: "What part controls engine temperature?", choices: ["Thermostat", "Clutch", "Gearbox", "Axle"], answer: "Thermostat" },
+{ question: "What does a clutch do?", choices: ["Connect engine to wheels", "Cool engine", "Charge battery", "Store fuel"], answer: "Connect engine to wheels" },
+{ question: "What does a gearbox do?", choices: ["Change speed", "Store fuel", "Cool engine", "Clean air"], answer: "Change speed" },
+{ question: "What part stops the car?", choices: ["Engine", "Brake", "Radiator", "Battery"], answer: "Brake" },
+{ question: "What does brake fluid do?", choices: ["Lubricate engine", "Transfer force", "Cool radiator", "Charge battery"], answer: "Transfer force" },
+{ question: "What happens if brakes fail?", choices: ["Car stops faster", "Danger", "Better control", "No effect"], answer: "Danger" },
+{ question: "What does a tire do?", choices: ["Hold fuel", "Contact road", "Cool engine", "Charge battery"], answer: "Contact road" },
+{ question: "Low tire pressure causes?", choices: ["Better speed", "Poor control", "More power", "No issue"], answer: "Poor control" },
+{ question: "What is suspension?", choices: ["Cooling system", "Shock absorber system", "Fuel system", "Electrical system"], answer: "Shock absorber system" },
+{ question: "What does suspension do?", choices: ["Smooth ride", "Increase fuel", "Start engine", "Charge battery"], answer: "Smooth ride" },
+{ question: "What is a common fix for flat tire?", choices: ["Add oil", "Replace tire", "Charge battery", "Clean filter"], answer: "Replace tire" },
+{ question: "What does alternator do?", choices: ["Charge battery", "Cool engine", "Pump fuel", "Start engine"], answer: "Charge battery" },
+{ question: "If battery dies, what to do?", choices: ["Add fuel", "Jump start", "Change oil", "Clean tire"], answer: "Jump start" },
+{ question: "What causes engine overheating?", choices: ["Low coolant", "High oil", "New battery", "Clean air"], answer: "Low coolant" },
+{ question: "Fix overheating engine?", choices: ["Add coolant", "Remove oil", "Change tire", "Stop battery"], answer: "Add coolant" },
+{ question: "What is coolant?", choices: ["Fuel", "Cooling liquid", "Oil", "Air"], answer: "Cooling liquid" },
+{ question: "What does exhaust do?", choices: ["Remove gases", "Store fuel", "Cool engine", "Charge battery"], answer: "Remove gases" },
+{ question: "Black smoke means?", choices: ["Good engine", "Fuel problem", "Cool engine", "No issue"], answer: "Fuel problem" },
+{ question: "What does oil filter do?", choices: ["Clean oil", "Cool engine", "Store fuel", "Charge battery"], answer: "Clean oil" },
+{ question: "When to change oil?", choices: ["Never", "Regular intervals", "Only once", "Daily"], answer: "Regular intervals" },
+{ question: "Dirty oil causes?", choices: ["Better speed", "Engine wear", "Cool engine", "More power"], answer: "Engine wear" },
+{ question: "What does steering do?", choices: ["Turn car", "Cool engine", "Charge battery", "Store fuel"], answer: "Turn car" },
+{ question: "Hard steering means?", choices: ["Low power steering fluid", "Good condition", "New engine", "No issue"], answer: "Low power steering fluid" },
+{ question: "Fix hard steering?", choices: ["Add fluid", "Change tire", "Remove oil", "Charge battery"], answer: "Add fluid" },
+{ question: "What does timing belt do?", choices: ["Control engine timing", "Cool engine", "Charge battery", "Store fuel"], answer: "Control engine timing" },
+{ question: "Broken timing belt causes?", choices: ["Engine failure", "Better speed", "Cool engine", "No issue"], answer: "Engine failure" },
+{ question: "What does injector do?", choices: ["Spray fuel", "Cool engine", "Charge battery", "Store oil"], answer: "Spray fuel" },
+{ question: "Clogged injector causes?", choices: ["Poor performance", "Better speed", "Cool engine", "No issue"], answer: "Poor performance" },
+{ question: "What is ECU?", choices: ["Engine control unit", "Fuel tank", "Brake system", "Cooling fan"], answer: "Engine control unit" },
+{ question: "ECU controls?", choices: ["Engine functions", "Tires", "Doors", "Seats"], answer: "Engine functions" },
+{ question: "What does fuel filter do?", choices: ["Clean fuel", "Cool engine", "Charge battery", "Store oil"], answer: "Clean fuel" },
+{ question: "Dirty fuel filter causes?", choices: ["Engine struggle", "Better speed", "Cool engine", "No issue"], answer: "Engine struggle" },
+{ question: "What is transmission?", choices: ["Power transfer system", "Cooling system", "Fuel tank", "Battery"], answer: "Power transfer system" },
+{ question: "Transmission problem signs?", choices: ["Noise", "Smooth drive", "Silent engine", "Cool engine"], answer: "Noise" },
+{ question: "What does differential do?", choices: ["Allow wheel rotation difference", "Cool engine", "Charge battery", "Store fuel"], answer: "Allow wheel rotation difference" },
+{ question: "What is a fuse?", choices: ["Protect circuit", "Store fuel", "Cool engine", "Charge battery"], answer: "Protect circuit" },
+{ question: "Blown fuse fix?", choices: ["Replace fuse", "Add oil", "Change tire", "Charge battery"], answer: "Replace fuse" },
+{ question: "What does horn do?", choices: ["Warn others", "Cool engine", "Charge battery", "Store fuel"], answer: "Warn others" },
+{ question: "What does headlight do?", choices: ["Light road", "Cool engine", "Charge battery", "Store fuel"], answer: "Light road" },
+{ question: "What does wiper do?", choices: ["Clean windshield", "Cool engine", "Charge battery", "Store fuel"], answer: "Clean windshield" },
+{ question: "What causes engine knocking?", choices: ["Bad fuel", "Good oil", "Clean filter", "New tire"], answer: "Bad fuel" },
+{ question: "Fix engine knocking?", choices: ["Use better fuel", "Remove oil", "Change tire", "Charge battery"], answer: "Use better fuel" },
+{ question: "What does camshaft do?", choices: ["Control valves", "Cool engine", "Charge battery", "Store fuel"], answer: "Control valves" },
+{ question: "What does crankshaft do?", choices: ["Convert motion", "Cool engine", "Charge battery", "Store fuel"], answer: "Convert motion" },
+{ question: "What is idle speed?", choices: ["Engine speed at rest", "Max speed", "Brake speed", "Wheel speed"], answer: "Engine speed at rest" },
+{ question: "High idle fix?", choices: ["Adjust throttle", "Add oil", "Change tire", "Charge battery"], answer: "Adjust throttle" },
+{ question: "What is ABS?", choices: ["Anti-lock braking system", "Air bag system", "Fuel system", "Cooling system"], answer: "Anti-lock braking system" },
+{ question: "ABS prevents?", choices: ["Wheel lock", "Engine heat", "Fuel loss", "Battery drain"], answer: "Wheel lock" },
+{ question: "What is power steering fluid?", choices: ["Lubricant", "Coolant", "Fuel", "Electrical"], answer: "Lubricant" },
+{ question: "Low power steering fluid causes?", choices: ["Hard steering", "Better speed", "Cool engine", "No effect"], answer: "Hard steering" },
+{ question: "What does muffler do?", choices: ["Reduce noise", "Store fuel", "Cool engine", "Charge battery"], answer: "Reduce noise" },
+{ question: "Excessive exhaust noise fix?", choices: ["Replace muffler", "Add oil", "Change tire", "Charge battery"], answer: "Replace muffler" },
+{ question: "What is serpentine belt?", choices: ["Drives multiple components", "Fuel tank", "Cooling system", "Battery"], answer: "Drives multiple components" },
+{ question: "Broken serpentine belt fix?", choices: ["Replace belt", "Add oil", "Change tire", "Charge battery"], answer: "Replace belt" },
+{ question: "What does oxygen sensor do?", choices: ["Measures exhaust oxygen", "Store fuel", "Cool engine", "Charge battery"], answer: "Measures exhaust oxygen" },
+{ question: "Faulty oxygen sensor causes?", choices: ["Poor fuel economy", "Better speed", "Cool engine", "No effect"], answer: "Poor fuel economy" },
+{ question: "What is torque?", choices: ["Rotational force", "Cooling power", "Electrical power", "Fuel pressure"], answer: "Rotational force" },
+{ question: "What does wheel alignment do?", choices: ["Adjust wheels", "Cool engine", "Charge battery", "Store fuel"], answer: "Adjust wheels" },
+{ question: "Signs of misalignment?", choices: ["Tire wear", "Better speed", "Cool engine", "No effect"], answer: "Tire wear" },
+{ question: "What is differential fluid?", choices: ["Lubricant", "Coolant", "Fuel", "Electrical"], answer: "Lubricant" },
+{ question: "Low differential fluid causes?", choices: ["Noise", "Better speed", "Cool engine", "No effect"], answer: "Noise" },
+{ question: "What does CV joint do?", choices: ["Transfer torque to wheels", "Cool engine", "Charge battery", "Store fuel"], answer: "Transfer torque to wheels" },
+{ question: "Faulty CV joint causes?", choices: ["Clicking noise", "Better speed", "Cool engine", "No effect"], answer: "Clicking noise" },
+{ question: "What is ABS warning light?", choices: ["Problem in ABS system", "Low fuel", "Overheating", "Battery low"], answer: "Problem in ABS system" },
+{ question: "What is tire rotation?", choices: ["Moving tires positions", "Cool engine", "Charge battery", "Store fuel"], answer: "Moving tires positions" },
+{ question: "Tire rotation frequency?", choices: ["Every 5000-8000 miles", "Never", "Daily", "Once"], answer: "Every 5000-8000 miles" },
+{ question: "What is wheel balancing?", choices: ["Even weight distribution", "Fuel tank", "Cool engine", "Battery"], answer: "Even weight distribution" },
+{ question: "What does catalytic converter do?", choices: ["Reduce emissions", "Store fuel", "Cool engine", "Charge battery"], answer: "Reduce emissions" },
+{ question: "Clogged catalytic converter causes?", choices: ["Poor performance", "Better speed", "Cool engine", "No effect"], answer: "Poor performance" },
+{ question: "What is tire tread?", choices: ["Pattern on tire", "Cool engine", "Charge battery", "Store fuel"], answer: "Pattern on tire" },
+{ question: "Low tread causes?", choices: ["Poor grip", "Better speed", "Cool engine", "No effect"], answer: "Poor grip" },
+{ question: "What does radiator fan do?", choices: ["Cool engine", "Store fuel", "Charge battery", "Start engine"], answer: "Cool engine" },
+{ question: "Faulty radiator fan causes?", choices: ["Overheating", "Better speed", "Cool engine", "No effect"], answer: "Overheating" },
+{ question: "What is turbocharger?", choices: ["Increase engine power", "Cool engine", "Charge battery", "Store fuel"], answer: "Increase engine power" },
+{ question: "Turbo failure causes?", choices: ["Loss of power", "Better speed", "Cool engine", "No effect"], answer: "Loss of power" },
+{ question: "What does fuel tank do?", choices: ["Store fuel", "Cool engine", "Charge battery", "Move car"], answer: "Store fuel" },
+{ question: "Fuel leak causes?", choices: ["Fire hazard", "Better speed", "Cool engine", "No effect"], answer: "Fire hazard" },
+{ question: "What does windshield washer do?", choices: ["Clean windshield", "Cool engine", "Charge battery", "Store fuel"], answer: "Clean windshield" },
+{ question: "What is glow plug?", choices: ["Heat diesel engine", "Fuel tank", "Brake system", "Cooling fan"], answer: "Heat diesel engine" },
+{ question: "What does PCV valve do?", choices: ["Release pressure", "Store fuel", "Cool engine", "Charge battery"], answer: "Release pressure" },
+{ question: "Faulty PCV valve causes?", choices: ["Oil leak", "Better speed", "Cool engine", "No effect"], answer: "Oil leak" },
+{ question: "What is serpentine belt tensioner?", choices: ["Maintain belt tension", "Cool engine", "Charge battery", "Store fuel"], answer: "Maintain belt tension" },
+{ question: "What does wheel bearing do?", choices: ["Reduce friction", "Store fuel", "Cool engine", "Charge battery"], answer: "Reduce friction" }
+ 
+];
+   
+
+    let current = 0;
+    let score = 0;
+    let answered = false;
+
+    const questionEl = document.getElementById("question");
+    const choicesEl = document.getElementById("choices");
+    const nextBtn = document.getElementById("nextBtn");
+    const scoreEl = document.getElementById("score");
+
+    function loadQuestion() {
+        const q = quiz[current];
+
+        questionEl.innerText = `Q${current + 1}: ${q.question}`;
+        choicesEl.innerHTML = "";
+
+        q.choices.forEach(choice => {
+            const btn = document.createElement("button");
+            btn.innerText = choice;
+
+            btn.onclick = () => checkAnswer(btn, choice);
+
+            choicesEl.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(button, choice) {
+        if (answered) return;
+
+        const buttons = document.querySelectorAll("#choices button");
+        buttons.forEach(btn => btn.disabled = true);
+
+        if (choice === quiz[current].answer) {
+            button.classList.add("correct");
+            score++;
+        } else {
+            button.classList.add("wrong");
+
+            buttons.forEach(btn => {
+                if (btn.innerText === quiz[current].answer) {
+                    btn.classList.add("correct");
+                }
+            });
+        }
+
+        scoreEl.innerText = "Score: " + score;
+        answered = true;
+    }
+
+    function nextQuestion() {
+        if (!answered) {
+            alert("Please answer the question first!");
+            return;
+        }
+
+        answered = false;
+
+        current = (current + 1) % quiz.length;
+
+        // Reset score if restarted
+        if (current === 0) {
+            score = 0;
+            scoreEl.innerText = "Score: 0";
+        }
+
+        loadQuestion();
+    }
+
+    nextBtn.addEventListener("click", nextQuestion);
+
+    loadQuestion();
+</script>
+
+</body>
+</html>
